@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>군중심리 자가진단 테스트</title>
+    <!-- 가독성이 뛰어난 Pretendard 폰트 로드 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Tailwind 커스텀 테마 설정 (남색 및 하늘색 포인트 컬러)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'Roboto', 'Noto Sans KR', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#1E3A5F',
+                            dark: '#152A45',
+                            light: '#2C5282',
+                        },
+                        sky: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 부드러운 화면 전환을 위한 최소한의 트랜지션 */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* SVG 원형 게이지 애니메이션 */
+        .gauge-circle {
+            transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-sky-100 selection:text-navy">
+
+    <!-- 상단 미니멀 헤더 -->
+    <header class="w-full bg-white border-b border-slate-200/80">
+        <div class="max-w-2xl mx-auto px-5 h-14 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-navy inline-block"></span>
+                <span class="text-sm font-semibold text-navy tracking-tight">군중심리 자가진단</span>
+            </div>
+            <span class="text-xs text-slate-400 font-medium">Self-Check</span>
+        </div>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-1 flex items-center justify-center px-4 py-8 sm:py-12 w-full">
+        <div class="w-full max-w-2xl">
+
+            <!-- ========================================== -->
+            <!-- 1. 메인 화면 (인트로) -->
+            <!-- ========================================== -->
+            <section id="screen-main" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7 sm:p-12 text-center fade-in">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 mb-6 border border-sky-100">
+                    <!-- 심플한 인사이트 아이콘 (SVG) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-bold text-navy leading-snug tracking-tight mb-4 break-keep">
+                    나는 군중심리에 얼마나<br class="hidden sm:inline"> 휩쓸리고 있을까?
+                </h1>
+
+                <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-8 max-w-md mx-auto break-keep">
+                    나의 판단은 정말 나만의 생각일까?<br>
+                    군중 속에서 나의 판단 성향을 확인해 보세요.
+                </p>
+
+                <!-- 테스트 안내 정보 -->
+                <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-500 font-medium mb-9">
+                    <span id="intro-question-count">총 15문항</span>
+                    <span class="w-1 h-1 rounded-full bg-slate-300"></span>
+                    <span>소요 시간 약 3분</span>
+                </div>
+
+                <!-- 시작 버튼 -->
+                <div>
+                    <button id="btn-start" type="button" class="w-full sm:w-auto min-w-[220px] px-8 py-4 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-base transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 cursor-pointer">
+                        테스트 시작하기
+                    </button>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 2. 테스트 화면 (문항 카드) -->
+            <!-- ========================================== -->
+            <section id="screen-test" class="hidden fade-in">
+                <!-- 상단 진행률 영역 -->
+                <div class="mb-5 px-1">
+                    <div class="flex items-center justify-between text-sm font-medium mb-2">
+                        <span class="text-navy font-semibold">진행률</span>
+                        <span id="progress-text" class="text-sky-600 font-bold tracking-tight">1 / 15</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-sky-500 rounded-full transition-all duration-300 ease-out" style="width: 6.66%"></div>
+                    </div>
+                </div>
+
+                <!-- 문항 카드 -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10">
+                    <!-- 문항 번호 뱃지 -->
+                    <div class="mb-4">
+                        <span id="question-badge" class="inline-block px-3 py-1 rounded-lg bg-sky-50 text-sky-600 text-xs font-bold tracking-wide">
+                            Q1
+                        </span>
+                    </div>
+
+                    <!-- 문항 질문 텍스트 -->
+                    <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed mb-7 min-h-[3.5rem] break-keep">
+                        <!-- JS로 문항이 렌더링됩니다 -->
+                    </h2>
+
+                    <!-- 선택지 리스트 -->
+                    <div id="options-container" class="space-y-3 mb-8" role="radiogroup" aria-label="문항 선택지">
+                        <!-- JS로 선택지 버튼이 렌더링됩니다 -->
+                    </div>
+
+                    <!-- 하단 네비게이션 버튼 (이전 / 다음 또는 결과 확인) -->
+                    <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                        <button id="btn-prev" type="button" class="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-medium text-sm sm:text-base transition-colors duration-200 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                            이전
+                        </button>
+
+                        <button id="btn-next" type="button" disabled class="flex-1 sm:flex-none sm:min-w-[160px] px-6 py-3 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-sm sm:text-base transition-colors duration-200 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed cursor-pointer">
+                            다음
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 미응답 안내 메시지 (필요 시 표시) -->
+                <p id="validation-msg" class="text-center text-xs text-rose-500 font-medium mt-3 hidden">
+                    모든 문항에 답변해 주셔야 결과를 확인할 수 있습니다.
+                </p>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 3. 결과 화면 -->
+            <!-- ========================================== -->
+            <section id="screen-result" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 fade-in">
+                <!-- 결과 상단 헤더 -->
+                <div class="text-center mb-8">
+                    <span id="result-badge" class="inline-block px-3.5 py-1 rounded-full bg-sky-100 text-navy text-xs sm:text-sm font-bold mb-3">
+                        <!-- 예: 2단계 · 균형적 신중형 -->
+                    </span>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-navy tracking-tight mb-2">
+                        <!-- 유형명 -->
+                    </h2>
+                    <p id="result-subtitle" class="text-sm sm:text-base text-slate-500 break-keep">
+                        <!-- 한 줄 요약 -->
+                    </p>
+                </div>
+
+                <!-- 원형 게이지 점수 시각화 -->
+                <div class="flex flex-col items-center justify-center mb-8">
+                    <div class="relative w-44 h-44 flex items-center justify-center">
+                        <svg class="w-full h-full -rotate-90" viewBox="0 0 160 160">
+                            <!-- 배경 트랙 원 -->
+                            <circle cx="80" cy="80" r="68" fill="none" stroke="#E2E8F0" stroke-width="12" />
+                            <!-- 점수 게이지 원 -->
+                            <circle id="gauge-progress" cx="80" cy="80" r="68" fill="none" stroke="#0EA5E9" stroke-width="12" stroke-linecap="round"
+                                stroke-dasharray="427.26" stroke-dashoffset="427.26" class="gauge-circle" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span class="text-xs font-medium text-slate-400 mb-0.5">군중심리 영향도</span>
+                            <div class="flex items-baseline gap-0.5">
+                                <span id="result-score-percent" class="text-4xl font-extrabold text-navy tracking-tight">0</span>
+                                <span class="text-sm font-bold text-slate-500">점</span>
+                            </div>
+                            <span id="result-score-raw" class="text-xs text-slate-400 mt-1">0 / 75점</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 성향 분석 카드 -->
+                <div class="bg-[#F8FAFC] rounded-xl border border-slate-200/80 p-5 sm:p-6 mb-5">
+                    <h3 class="text-sm font-bold text-navy mb-2.5 flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-sky-500 rounded-full inline-block"></span>
+                        나의 판단 성향 분석
+                    </h3>
+                    <p id="result-description" class="text-sm sm:text-base text-slate-600 leading-relaxed break-keep">
+                        <!-- 유형별 상세 설명 -->
+                    </p>
+                </div>
+
+                <!-- 개선 및 균형 있는 판단을 위한 조언 -->
+                <div class="bg-white rounded-xl border border-slate-200 p-5 sm:p-6 mb-8">
+                    <h3 class="text-sm font-bold text-navy mb-3.5 flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-navy rounded-full inline-block"></span>
+                        균형 있는 판단을 위한 조언
+                    </h3>
+                    <ul id="result-advice-list" class="space-y-3 text-sm sm:text-base text-slate-600">
+                        <!-- JS로 조언 리스트 렌더링 -->
+                    </ul>
+                </div>
+
+                <!-- 다시 테스트하기 버튼 -->
+                <div class="text-center mb-5">
+                    <button id="btn-restart" type="button" class="w-full sm:w-auto min-w-[220px] px-8 py-3.5 rounded-xl bg-navy hover:bg-navy-dark text-white font-semibold text-base transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 cursor-pointer">
+                        처음부터 다시 테스트하기
+                    </button>
+                </div>
+
+                <!-- 스프레드시트 저장 상태 안내 -->
+                <p id="save-status-note" class="text-center text-xs text-slate-400 mb-6 break-keep hidden" aria-live="polite"></p>
+
+                <!-- 참고용 안내 문구 -->
+                <p class="text-center text-xs text-slate-400 leading-relaxed pt-5 border-t border-slate-100 break-keep">
+                    본 테스트는 의학적·심리학적 확정 진단이 아닌, 자신의 판단 성향을 돌아보기 위한 참고용 자가진단입니다.
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- 하단 푸터 -->
+    <footer class="w-full py-5 text-center text-xs text-slate-400">
+        &copy; 군중심리 자가진단 테스트
+    </footer>
+
+    <script>
+        /**
+         * =====================================================================
+         * [설정 영역] 추후 문항, 선택지, 결과 유형, 구글 시트 연동 URL을 수정할 수 있습니다.
+         * =====================================================================
+         */
+
+        // 0. 구글 스프레드시트 자동 저장용 Google Apps Script 웹 앱 URL
+        // 배포 후 받은 'https://script.google.com/macros/s/.../exec' 주소를 입력하세요.
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxQ0pQ9QMHhxWXk8SXg-NGAnciSsHhfHgRJx2YMPmxew5CBLX0um8ZEH9b1ddyeoAKg/exec";
+
+        // 1. 선택지 및 점수 기준 (5점 척도)
+        const OPTIONS = [
+            { label: "전혀 그렇지 않다", score: 1 },
+            { label: "그렇지 않은 편이다", score: 2 },
+            { label: "보통이다", score: 3 },
+            { label: "그런 편이다", score: 4 },
+            { label: "매우 그렇다", score: 5 }
+        ];
+
+        // 2. 진단 문항 목록 (자유롭게 문항을 수정하거나 추가/삭제할 수 있습니다)
+        const QUESTIONS = [
+            "식당을 고를 때 내가 먹고 싶은 메뉴보다 줄이 길게 서 있거나 리뷰가 많은 곳을 선택하는 편이다.",
+            "회의나 모임에서 다수의 의견이 한쪽으로 기울면, 내 생각이 달라도 반박하기보다 조용히 따르게 된다.",
+            "SNS나 주변에서 크게 유행하는 아이템을 보면, 꼭 필요하지 않아도 나도 하나쯤 사야 할 것 같은 기분이 든다.",
+            "온라인 쇼핑을 할 때 상품의 상세 스펙보다 별점과 구매 후기 개수에 더 크게 의존한다.",
+            "다들 재밌다고 극찬하는 영화나 드라마가 내 취향에 맞지 않아도, 겉으로는 좋았다고 맞추어 말한다.",
+            "주식, 부동산, 자기계발 등 주변 사람들이 모두 관심을 갖는 분야에 나만 뒤처지는 것 같아 불안할 때가 있다.",
+            "여러 사람과 함께 있을 때, 내 개인적인 선호보다 다수가 원하는 선택지에 표를 던지는 경우가 많다.",
+            "새로운 브랜드나 신제품은 다른 사람들의 검증과 후기가 충분히 쌓인 뒤에야 안심하고 선택한다.",
+            "단체 채팅방이나 커뮤니티에서 다수의 여론이 형성되면, 내 원래 생각도 그쪽으로 자연스럽게 바뀌곤 한다.",
+            "옷이나 스타일을 고를 때 내 개성보다는 요즘 사람들이 흔히 입는 무난한 트렌드를 따르는 편이다.",
+            "어떤 사건이나 이슈를 접했을 때 스스로 사실관계를 찾아보기보다, 다수의 댓글 반응을 보고 판단을 내린다.",
+            "남들이 다 가는 유명 여행지나 핫플레이스에 가야만 제대로 즐긴 것 같은 만족감을 느낀다.",
+            "모임에서 나 혼자만 다른 의견을 냈을 때, 소외되거나 눈치가 보일까 봐 의견을 철회한 적이 있다.",
+            "‘품절 임박’, ‘누적 판매 100만 개’ 같은 문구를 보면 이성적인 판단보다 구매 욕구가 먼저 앞선다.",
+            "중요한 결정을 내릴 때 내 확신보다 가족이나 지인 등 주변 다수의 동의가 있어야 마음이 놓인다."
+        ];
+
+        // 3. 점수 구간별 결과 유형 (백분율 0~100점 기준)
+        const RESULT_TIERS = [
+            {
+                minPercent: 0,
+                maxPercent: 25,
+                level: "1단계",
+                name: "독립적 판단형",
+                subtitle: "타인의 시선보다 나만의 확고한 기준을 따르는 편입니다.",
+                gaugeColor: "#0EA5E9", // Sky 500
+                description: "군중심리에 거의 흔들리지 않고, 스스로 수집한 정보와 가치관을 바탕으로 결정을 내리는 성향입니다. 다수의 의견이나 유행에 맹목적으로 동조하기보다 자신만의 합리적인 근거를 중요하게 생각합니다.",
+                advice: [
+                    "독립적인 사고력은 큰 강점이지만, 때로는 다수의 의견 속에 담긴 실용적인 정보나 집단지성의 장점도 열린 마음으로 참고해 보세요.",
+                    "의견이 다를 때 상대방의 입장을 먼저 공감해 주면, 소신 있는 태도가 더욱 설득력 있게 전달됩니다.",
+                    "자신만의 기준을 정기적으로 점검하여 고집이나 확증 편향으로 흐르지 않도록 유연함을 유지해 보세요."
+                ]
+            },
+            {
+                minPercent: 26,
+                maxPercent: 50,
+                level: "2단계",
+                name: "균형적 신중형",
+                subtitle: "주변의 흐름을 참고하되 최종 결정은 스스로 내리는 편입니다.",
+                gaugeColor: "#0284C7", // Sky 600
+                description: "타인의 의견이나 사회적 트렌드를 적절히 참고하면서도, 자신만의 판단 기준을 잃지 않는 건강한 균형감을 가지고 있습니다. 상황에 따라 유연하게 대처하며 합리적인 선택을 추구합니다.",
+                advice: [
+                    "현재의 균형 잡힌 판단 방식을 잘 유지하시면서, 중요한 결정일수록 ‘내가 진짜 원하는 것’을 한 번 더 확인해 보세요.",
+                    "정보가 부족한 분야에서는 다수의 선택을 참고하되, 핵심 기준 1~2가지는 반드시 스스로 세워두는 습관이 좋습니다.",
+                    "타인의 시선이 신경 쓰이는 순간에도 작은 선택부터 내 취향을 표현하는 연습을 이어가 보세요."
+                ]
+            },
+            {
+                minPercent: 51,
+                maxPercent: 75,
+                level: "3단계",
+                name: "상황적 동조형",
+                subtitle: "분위기나 다수의 의견에 영향을 받아 선택이 흔들리는 편입니다.",
+                gaugeColor: "#2C5282", // Navy Light
+                description: "평소에는 나름의 생각이 있지만, 다수의 여론이 강하거나 소속감이 중요한 상황에서는 주변의 흐름을 따르는 경향이 있습니다. 타인과의 갈등을 피하고 안정감을 얻으려는 심리가 작용할 수 있습니다.",
+                advice: [
+                    "결정을 내리기 전 ‘다른 사람들의 반응을 모른다면 나는 무엇을 선택할까?’라고 스스로에게 질문해 보세요.",
+                    "유행이나 리뷰를 보기 전에 내가 원하는 조건을 먼저 메모해 두면 불필요한 동조를 줄일 수 있습니다.",
+                    "회의나 모임에서 반대의견을 내기 부담스럽다면, ‘다른 관점에서 보면 어떨까요?’처럼 부드러운 질문 형식으로 생각을 표현해 보세요."
+                ]
+            },
+            {
+                minPercent: 76,
+                maxPercent: 100,
+                level: "4단계",
+                name: "군중 민감형",
+                subtitle: "타인의 평가와 다수의 흐름에 매우 민감하게 반응하는 편입니다.",
+                gaugeColor: "#1E3A5F", // Navy Default
+                description: "주변의 시선, 유행, 다수의 의견이 나의 선택에 큰 비중을 차지합니다. 남들과 다른 선택을 했을 때의 불안감이나 소외감을 피하기 위해 자신의 진짜 취향이나 판단을 뒤로 미루는 경우가 많을 수 있습니다.",
+                advice: [
+                    "식당 메뉴 고르기, 영화 선택 등 부담이 적은 일상적인 결정부터 리뷰나 유행을 보지 않고 스스로 선택하는 연습을 시작해 보세요.",
+                    "다수의 선택이 항상 나에게도 정답은 아니라는 사실을 기억하고, 선택 후 내가 느낀 솔직한 만족감을 기록해 보세요.",
+                    "SNS나 커뮤니티의 과도한 트렌드 정보에서 잠시 거리를 두고, 나만의 취향과 가치관을 탐색하는 시간을 가져보시길 권합니다."
+                ]
+            }
+        ];
+
+        /**
+         * =====================================================================
+         * [애플리케이션 상태 및 로직]
+         * =====================================================================
+         */
+        const state = {
+            currentIndex: 0,
+            // 각 문항의 선택된 점수 저장 (null = 미응답)
+            answers: new Array(QUESTIONS.length).fill(null),
+            // 현재 테스트 회차에서 결과를 이미 전송했는지 여부 (중복 전송 방지)
+            hasSubmittedResult: false
+        };
+
+        // DOM 요소 참조
+        const screens = {
+            main: document.getElementById('screen-main'),
+            test: document.getElementById('screen-test'),
+            result: document.getElementById('screen-result')
+        };
+
+        const el = {
+            introQuestionCount: document.getElementById('intro-question-count'),
+            btnStart: document.getElementById('btn-start'),
+            progressText: document.getElementById('progress-text'),
+            progressBar: document.getElementById('progress-bar'),
+            questionBadge: document.getElementById('question-badge'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            btnPrev: document.getElementById('btn-prev'),
+            btnNext: document.getElementById('btn-next'),
+            validationMsg: document.getElementById('validation-msg'),
+            // 결과 화면 요소
+            resultBadge: document.getElementById('result-badge'),
+            resultTitle: document.getElementById('result-title'),
+            resultSubtitle: document.getElementById('result-subtitle'),
+            gaugeProgress: document.getElementById('gauge-progress'),
+            resultScorePercent: document.getElementById('result-score-percent'),
+            resultScoreRaw: document.getElementById('result-score-raw'),
+            resultDescription: document.getElementById('result-description'),
+            resultAdviceList: document.getElementById('result-advice-list'),
+            saveStatusNote: document.getElementById('save-status-note'),
+            btnRestart: document.getElementById('btn-restart')
+        };
+
+        // 초기화
+        function init() {
+            el.introQuestionCount.textContent = `총 ${QUESTIONS.length}문항`;
+            bindEvents();
+        }
+
+        // 이벤트 바인딩
+        function bindEvents() {
+            el.btnStart.addEventListener('click', startTest);
+            el.btnPrev.addEventListener('click', goToPrevQuestion);
+            el.btnNext.addEventListener('click', handleNextOrFinish);
+            el.btnRestart.addEventListener('click', restartTest);
+        }
+
+        // 화면 전환 유틸리티
+        function showScreen(screenName) {
+            Object.keys(screens).forEach(key => {
+                if (key === screenName) {
+                    screens[key].classList.remove('hidden');
+                } else {
+                    screens[key].classList.add('hidden');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 테스트 시작
+        function startTest() {
+            state.currentIndex = 0;
+            state.answers = new Array(QUESTIONS.length).fill(null);
+            state.hasSubmittedResult = false;
+            setSaveStatusNote("", false);
+            showScreen('test');
+            renderQuestion();
+        }
+
+        // 현재 문항 렌더링
+        function renderQuestion() {
+            const idx = state.currentIndex;
+            const total = QUESTIONS.length;
+            const currentAnswer = state.answers[idx];
+
+            // 진행률 업데이트
+            el.progressText.textContent = `${idx + 1} / ${total}`;
+            const progressPercent = ((idx + 1) / total) * 100;
+            el.progressBar.style.width = `${progressPercent}%`;
+
+            // 문항 내용 업데이트
+            el.questionBadge.textContent = `Q${idx + 1}`;
+            el.questionText.textContent = QUESTIONS[idx];
+
+            // 선택지 렌더링
+            el.optionsContainer.innerHTML = '';
+            OPTIONS.forEach((option) => {
+                const isSelected = currentAnswer === option.score;
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.setAttribute('role', 'radio');
+                button.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+
+                // 선택 여부에 따른 스타일 분리
+                const baseClasses = "w-full text-left px-5 py-4 rounded-xl border transition-all duration-150 flex items-center justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500/40";
+                const stateClasses = isSelected
+                    ? "border-sky-500 bg-sky-50/70 text-navy font-semibold"
+                    : "border-slate-200 bg-white hover:border-sky-300 hover:bg-slate-50/70 text-slate-700 font-medium";
+
+                button.className = `${baseClasses} ${stateClasses}`;
+
+                // 라디오 인디케이터 + 텍스트
+                button.innerHTML = `
+                    <span class="text-sm sm:text-base">${option.label}</span>
+                    <span class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition-colors ${isSelected ? 'border-sky-500 bg-sky-500' : 'border-slate-300 bg-white'}">
+                        ${isSelected ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+                    </span>
+                `;
+
+                button.addEventListener('click', () => selectOption(option.score));
+                el.optionsContainer.appendChild(button);
+            });
+
+            // 이전 버튼 상태 제어
+            el.btnPrev.disabled = idx === 0;
+
+            // 다음 / 결과 확인 버튼 상태 제어
+            updateNextButtonState();
+            el.validationMsg.classList.add('hidden');
+        }
+
+        // 선택지 클릭 처리 및 답변 저장
+        function selectOption(score) {
+            state.answers[state.currentIndex] = score;
+            el.validationMsg.classList.add('hidden');
+            renderQuestion();
+        }
+
+        // 이전 문항으로 이동 (기존 답변 유지)
+        function goToPrevQuestion() {
+            if (state.currentIndex > 0) {
+                state.currentIndex -= 1;
+                el.validationMsg.classList.add('hidden');
+                renderQuestion();
+            }
+        }
+
+        // 다음 문항 또는 결과 확인 처리
+        function handleNextOrFinish() {
+            const currentAnswer = state.answers[state.currentIndex];
+            if (currentAnswer === null) {
+                el.validationMsg.textContent = "선택지를 먼저 선택해 주세요.";
+                el.validationMsg.classList.remove('hidden');
+                return;
+            }
+
+            const isLastQuestion = state.currentIndex === QUESTIONS.length - 1;
+            if (!isLastQuestion) {
+                state.currentIndex += 1;
+                el.validationMsg.classList.add('hidden');
+                renderQuestion();
+                return;
+            }
+
+            // 마지막 문항일 때 모든 문항 응답 여부 확인
+            const unansweredIndex = state.answers.findIndex(ans => ans === null);
+            if (unansweredIndex !== -1) {
+                el.validationMsg.textContent = "모든 문항에 답변해 주셔야 결과를 확인할 수 있습니다.";
+                el.validationMsg.classList.remove('hidden');
+                state.currentIndex = unansweredIndex;
+                renderQuestion();
+                return;
+            }
+
+            calculateAndShowResult();
+        }
+
+        // 다음 / 결과 확인 버튼 텍스트 및 활성화 상태 업데이트
+        function updateNextButtonState() {
+            const isLastQuestion = state.currentIndex === QUESTIONS.length - 1;
+            const hasCurrentAnswer = state.answers[state.currentIndex] !== null;
+
+            el.btnNext.textContent = isLastQuestion ? "결과 확인하기" : "다음";
+            el.btnNext.disabled = !hasCurrentAnswer;
+        }
+
+        // 저장 상태 안내 문구 업데이트
+        function setSaveStatusNote(message, isVisible = true, toneClass = "text-slate-400") {
+            el.saveStatusNote.className = `text-center text-xs ${toneClass} mb-6 break-keep ${isVisible ? "" : "hidden"}`;
+            el.saveStatusNote.textContent = message;
+        }
+
+        // 구글 스프레드시트(Apps Script 웹 앱)로 결과 전송
+        async function saveResultToGoogleSheet(payload) {
+            // 중복 전송 방지
+            if (state.hasSubmittedResult) {
+                return;
+            }
+            state.hasSubmittedResult = true;
+
+            const trimmedUrl = typeof GOOGLE_SCRIPT_URL === "string" ? GOOGLE_SCRIPT_URL.trim() : "";
+            if (!trimmedUrl) {
+                setSaveStatusNote("결과 저장 URL이 아직 설정되지 않아 화면에서만 결과가 표시됩니다.", true, "text-slate-400");
+                return;
+            }
+
+            if (typeof navigator !== "undefined" && navigator.onLine === false) {
+                setSaveStatusNote("오프라인 상태여서 결과를 스프레드시트에 저장하지 못했습니다.", true, "text-amber-600");
+                return;
+            }
+
+            setSaveStatusNote("결과를 스프레드시트에 기록하는 중입니다...", true, "text-sky-600");
+
+            try {
+                // Google Apps Script CORS preflight(OPTIONS) 이슈를 피하기 위해 text/plain + no-cors 사용
+                await fetch(trimmedUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                setSaveStatusNote("응답 결과가 스프레드시트에 자동으로 저장되었습니다.", true, "text-sky-600");
+            } catch (error) {
+                setSaveStatusNote("네트워크 문제로 결과 저장에 실패했습니다. 화면의 결과는 정상적으로 확인하실 수 있습니다.", true, "text-amber-600");
+            }
+        }
+
+        // 점수 계산 및 결과 화면 표시
+        function calculateAndShowResult() {
+            const totalQuestions = QUESTIONS.length;
+            const minPossibleScore = totalQuestions * OPTIONS[0].score;
+            const maxPossibleScore = totalQuestions * OPTIONS[OPTIONS.length - 1].score;
+
+            // 총점 계산
+            const rawScore = state.answers.reduce((acc, curr) => acc + curr, 0);
+
+            // 0~100점 백분율 환산
+            const scoreRange = maxPossibleScore - minPossibleScore;
+            const percentScore = scoreRange > 0
+                ? Math.round(((rawScore - minPossibleScore) / scoreRange) * 100)
+                : 0;
+
+            // 해당 점수 구간의 유형 찾기
+            const tier = RESULT_TIERS.find(t => percentScore >= t.minPercent && percentScore <= t.maxPercent) || RESULT_TIERS[0];
+
+            // 결과 텍스트 바인딩
+            el.resultBadge.textContent = `${tier.level} · 군중심리 영향도`;
+            el.resultTitle.textContent = tier.name;
+            el.resultSubtitle.textContent = tier.subtitle;
+            el.resultScorePercent.textContent = percentScore;
+            el.resultScoreRaw.textContent = `${rawScore} / ${maxPossibleScore}점`;
+            el.resultDescription.textContent = tier.description;
+
+            // 조언 리스트 렌더링
+            el.resultAdviceList.innerHTML = '';
+            tier.advice.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = "flex items-start gap-3 leading-relaxed break-keep";
+                li.innerHTML = `
+                    <span class="w-5 h-5 rounded-full bg-sky-50 text-sky-600 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 border border-sky-100">${index + 1}</span>
+                    <span>${item}</span>
+                `;
+                el.resultAdviceList.appendChild(li);
+            });
+
+            // 결과 화면 표시
+            showScreen('result');
+
+            // 완료된 결과 데이터 자동 전송 (중복 전송 방지)
+            const submissionPayload = {
+                timestamp: new Date().toISOString(),
+                convertedScore: percentScore,
+                rawScore: rawScore,
+                maxScore: maxPossibleScore,
+                resultTierTitle: `${tier.level} · ${tier.name}`,
+                answers: [...state.answers]
+            };
+            saveResultToGoogleSheet(submissionPayload);
+
+            // SVG 원형 게이지 애니메이션 적용 (반지름 68 -> 둘레 약 427.26)
+            const circumference = 2 * Math.PI * 68;
+            el.gaugeProgress.style.stroke = tier.gaugeColor;
+            el.gaugeProgress.style.strokeDashoffset = circumference; // 초기화
+
+            // 약간의 지연 후 목표 각도로 부드럽게 이동
+            requestAnimationFrame(() => {
+                setTimeout(() => {
+                    const offset = circumference - (percentScore / 100) * circumference;
+                    el.gaugeProgress.style.strokeDashoffset = offset;
+                }, 80);
+            });
+        }
+
+        // 테스트 초기화 및 메인 화면으로 이동
+        function restartTest() {
+            state.currentIndex = 0;
+            state.answers = new Array(QUESTIONS.length).fill(null);
+            state.hasSubmittedResult = false;
+            setSaveStatusNote("", false);
+
+            // 게이지 초기화
+            const circumference = 2 * Math.PI * 68;
+            el.gaugeProgress.style.strokeDashoffset = circumference;
+
+            showScreen('main');
+        }
+
+        // 페이지 로드 시 실행
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
